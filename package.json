@@ -1,6 +1,6 @@
 {
   "name": "glint",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Twitch enhancements: 7TV, BTTV and FFZ emotes, an emote menu, Tab completion, deleted messages, highlights, mod tools, chat history on user cards, a player reset and an audio leveler.",
   "license": "MIT",
   "repository": {
