@@ -149,6 +149,10 @@ Glint reads Twitch's page internals (React props, its chat editor), so a Twitch 
 
 Not affiliated with or endorsed by Twitch, 7TV, BetterTTV or FrankerFaceZ.
 
+## Privacy
+
+No analytics, no servers, nothing sent to the developer. Settings and chat history stay in your browser; emote services see the channel you're watching. Details: [PRIVACY.md](PRIVACY.md).
+
 ## License
 
 [MIT](LICENSE)

@@ -11,7 +11,7 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     name: 'Glint',
     description:
-      'Twitch enhancements: 7TV, BTTV and FFZ emotes, an emote menu, Tab completion, deleted messages, highlights, mod tools, chat history on user cards, a player reset and an audio leveler.',
+      '7TV, BTTV and FFZ emotes for Twitch, plus an emote menu, deleted messages, highlights, mod tools, chat history and an audio leveler.',
     permissions: ['storage'],
     host_permissions: ['*://*.twitch.tv/*'],
     web_accessible_resources: [
