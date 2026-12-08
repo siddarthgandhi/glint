@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+  Full-page settings: the same settings as the toolbar popup, in a tab.
+  Opens from the emote menu's gear button and from the browser's add-ons page
+  (Glint -> Preferences / Options), for when the toolbar button is hidden.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glint settings</title>
+    <meta name="manifest.open_in_tab" content="true" />
+    <link rel="stylesheet" href="../popup/style.css" />
+  </head>
+  <body class="page">
+    <header>
+      <img src="/icon/48.png" alt="" width="22" height="22" />
+      <h1>Glint settings</h1>
+    </header>
+    <main id="app"></main>
+    <script type="module" src="../popup/main.ts"></script>
+  </body>
+</html>

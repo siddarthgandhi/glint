@@ -1,0 +1,13 @@
+node_modules
+.output
+.wxt
+web-ext.config.ts
+web-ext-artifacts
+*.log
+safari-app
+.dev
+.DS_Store
+# Mozilla add-ons API keys for npm run sign:firefox: never commit these
+.env*
+# Local test screenshots (show other people's chat)
+screenshots

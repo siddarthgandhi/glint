@@ -1,0 +1,955 @@
+/* Glint styles injected into Twitch. Everything is prefixed with glint-. */
+
+:root {
+  --glint-bg: #18181b;
+  --glint-bg-2: #1f1f23;
+  --glint-bg-3: #26262c;
+  --glint-border: rgba(255, 255, 255, 0.09);
+  --glint-text: #efeff1;
+  --glint-muted: #adadb8;
+  --glint-hover: rgba(255, 255, 255, 0.08);
+  --glint-accent: #a970ff;
+  --glint-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --glint-radius: 10px;
+  --glint-hl-color: #e8a33d;
+  --glint-first-color: #2ecc71;
+}
+html.tw-root--theme-light {
+  --glint-bg: #ffffff;
+  --glint-bg-2: #f7f7f8;
+  --glint-bg-3: #efeff1;
+  --glint-border: rgba(0, 0, 0, 0.1);
+  --glint-text: #0e0e10;
+  --glint-muted: #53535f;
+  --glint-hover: rgba(0, 0, 0, 0.06);
+  --glint-accent: #8a43f5;
+  --glint-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.glint-surface {
+  background: var(--glint-bg);
+  color: var(--glint-text);
+  border: 1px solid var(--glint-border);
+  border-radius: var(--glint-radius);
+  box-shadow: var(--glint-shadow);
+  font-family: Inter, Roobert, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.glint-muted {
+  color: var(--glint-muted);
+}
+.glint-hidden,
+.glint-deleted-hide {
+  display: none !important;
+}
+
+/* ----------------------------------------------------------- chat emotes */
+
+.glint-emote {
+  display: inline-flex;
+  position: relative;
+  vertical-align: middle;
+  margin: -5px 0;
+  justify-content: center;
+  align-items: center;
+}
+.glint-emote-img {
+  height: 28px;
+  width: auto;
+  max-width: none;
+  vertical-align: middle;
+}
+.glint-emote-overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ------------------------------------------- first-time chat & highlights */
+
+.glint-first,
+.glint-highlight {
+  position: relative;
+  border-radius: 4px;
+}
+.glint-first {
+  background: color-mix(in srgb, var(--glint-first-color) 13%, transparent) !important;
+  box-shadow: inset 3px 0 0 var(--glint-first-color);
+}
+.glint-first::before {
+  content: 'First message';
+  display: block;
+  padding: 3px 0 0 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--glint-first-color);
+}
+.glint-highlight {
+  background: color-mix(in srgb, var(--glint-hl-color) 16%, transparent) !important;
+  box-shadow: inset 3px 0 0 var(--glint-hl-color);
+}
+
+/* -------------------------------------------------------- deleted messages */
+
+.glint-deleted-body {
+  word-wrap: break-word;
+}
+.glint-deleted-body::after {
+  content: 'deleted';
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+  color: var(--glint-muted);
+  background: var(--glint-hover);
+  text-decoration: none;
+}
+.glint-deleted--faded {
+  opacity: 0.5;
+}
+.glint-deleted--strike {
+  opacity: 0.7;
+  text-decoration: line-through;
+}
+.glint-deleted--highlight {
+  border-radius: 3px;
+  padding: 0 3px;
+  background: rgba(235, 4, 0, 0.16);
+}
+.glint-deleted--highlight::after {
+  color: #ff6b6b;
+}
+
+/* ------------------------------------------------------------ chat button */
+
+.glint-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-right: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-fill-button-icon, var(--glint-text));
+  cursor: pointer;
+}
+.glint-icon-btn:hover,
+.glint-icon-btn.glint-active {
+  background: var(--glint-hover);
+}
+.glint-icon-btn.glint-active {
+  color: var(--glint-accent);
+}
+/* Beside Twitch's chat settings gear: same size as Twitch's icon buttons. */
+.glint-settings-btn {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-right: 0;
+}
+
+/* ------------------------------------------------------------ emote menu */
+
+.glint-menu {
+  position: fixed;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  width: 352px;
+  height: 440px;
+  max-height: calc(100vh - 100px);
+  overflow: hidden;
+}
+.glint-menu-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 10px;
+}
+.glint-menu-gif {
+  flex: none;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--glint-border);
+  border-radius: 6px;
+  background: none;
+  color: var(--glint-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.glint-menu-gif:hover {
+  background: var(--glint-hover);
+  color: var(--glint-text);
+}
+.glint-menu-head {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--glint-bg-2);
+  border: 1px solid var(--glint-border);
+  color: var(--glint-muted);
+}
+.glint-menu-head:focus-within {
+  border-color: var(--glint-accent);
+}
+.glint-menu-search {
+  flex: 1;
+  height: 34px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--glint-text);
+  font: inherit;
+}
+.glint-menu-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--glint-border);
+}
+.glint-menu-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 48px;
+  padding: 8px 6px;
+  overflow-y: auto;
+  border-right: 1px solid var(--glint-border);
+}
+.glint-menu-rail[hidden] {
+  display: none;
+}
+.glint-rail-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--glint-muted);
+  cursor: pointer;
+}
+.glint-rail-btn:hover {
+  background: var(--glint-hover);
+  color: var(--glint-text);
+}
+.glint-rail-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.glint-rail-btn--global .glint-pill {
+  opacity: 0.6;
+}
+.glint-pill {
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+}
+.glint-pill--twitch { background: #9146ff; }
+.glint-pill--7tv { background: #29b6f6; }
+.glint-pill--bttv { background: #d50014; }
+.glint-pill--ffz { background: #555; }
+.glint-pill--personal { background: linear-gradient(135deg, #ff6ec7, #a970ff 55%, #29b6f6); }
+
+.glint-menu-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 8px 8px;
+  scrollbar-width: thin;
+}
+.glint-menu-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 2px 6px;
+  background: var(--glint-bg);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--glint-muted);
+}
+.glint-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 2px;
+}
+.glint-menu-emote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.glint-menu-emote:hover,
+.glint-menu-emote:focus-visible {
+  background: var(--glint-hover);
+  outline: none;
+}
+.glint-menu-emote .glint-emote-img {
+  height: auto;
+  max-height: 32px;
+  max-width: 36px;
+}
+.glint-menu-empty {
+  padding: 32px 12px;
+  text-align: center;
+  color: var(--glint-muted);
+}
+.glint-menu-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 12px;
+  border-top: 1px solid var(--glint-border);
+  background: var(--glint-bg-2);
+}
+.glint-menu-preview-img {
+  max-height: 40px;
+  max-width: 64px;
+}
+.glint-menu-preview-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.glint-menu-preview-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- tooltip */
+
+.glint-tooltip {
+  position: fixed;
+  z-index: 6000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 260px;
+  padding: 10px 12px;
+  text-align: center;
+  pointer-events: none;
+}
+.glint-tooltip-img {
+  max-height: 112px;
+  max-width: 220px;
+  margin-bottom: 6px;
+}
+
+/* --------------------------------------------------------- player buttons */
+
+.glint-player-buttons {
+  display: flex;
+  align-items: center;
+}
+.glint-player-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.glint-player-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.glint-player-btn.glint-on {
+  color: #bf94ff;
+}
+.glint-player-btn.glint-on::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.glint-spin svg {
+  animation: glint-spin 0.6s linear infinite;
+}
+@keyframes glint-spin {
+  to { transform: rotate(-360deg); }
+}
+
+/* ------------------------------------------------------------ audio panel */
+
+.glint-audio-panel {
+  position: absolute;
+  z-index: 3000;
+  width: 300px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.glint-audio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.glint-audio-hint {
+  margin: -4px 0 0;
+  font-size: 12px;
+}
+.glint-switch {
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--glint-bg-3);
+  border: 1px solid var(--glint-border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.glint-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--glint-muted);
+  transition: transform 0.15s, background 0.15s;
+}
+.glint-switch:checked {
+  background: var(--glint-accent);
+}
+.glint-switch:checked::after {
+  transform: translateX(16px);
+  background: #fff;
+}
+.glint-segmented {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--glint-bg-2);
+  border: 1px solid var(--glint-border);
+}
+.glint-seg {
+  flex: 1;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--glint-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.glint-seg:hover {
+  color: var(--glint-text);
+}
+.glint-seg--on {
+  background: var(--glint-bg-3);
+  color: var(--glint-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.glint-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 2px;
+  font-size: 12px;
+}
+.glint-slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--glint-accent);
+}
+.glint-slider-value {
+  color: var(--glint-muted);
+  font-variant-numeric: tabular-nums;
+}
+.glint-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--glint-border);
+}
+.glint-meter {
+  display: grid;
+  grid-template-columns: 78px 1fr 64px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.glint-meter-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--glint-bg-3);
+  overflow: hidden;
+}
+.glint-meter-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: var(--glint-accent);
+  transition: width 0.1s linear;
+}
+[data-meter='gr'] {
+  background: #f0a43a;
+}
+.glint-meter-value {
+  text-align: right;
+  color: var(--glint-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------------------------- 7TV paints */
+
+/* Per-paint gradients/images come from <style id="glint-paints">. Twitch sets
+   the name color inline; the paint replaces it by clipping the background
+   to the text. */
+.glint-paint {
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-color: currentColor;
+}
+
+/* ----------------------------------------------------------- tab carousel */
+
+.glint-carousel {
+  position: fixed;
+  z-index: 5000;
+  padding: 6px 6px 4px;
+  box-sizing: border-box;
+  animation: glint-pop 0.12s ease-out;
+}
+@keyframes glint-pop {
+  from { opacity: 0; transform: translateY(4px); }
+}
+.glint-carousel-track {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  align-items: stretch;
+}
+.glint-carousel-item {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 5px 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--glint-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: background 0.1s, opacity 0.1s;
+}
+.glint-carousel-item:hover {
+  background: var(--glint-hover);
+  opacity: 1;
+}
+.glint-carousel-item--on {
+  flex-shrink: 0;
+  max-width: 140px;
+  background: var(--glint-bg-3);
+  border-color: var(--glint-accent);
+  color: var(--glint-text);
+  font-weight: 600;
+  opacity: 1;
+}
+.glint-carousel-img {
+  height: 28px;
+  width: auto;
+  max-width: 84px;
+  object-fit: contain;
+}
+.glint-carousel-item--on .glint-carousel-img {
+  height: 36px;
+}
+.glint-carousel-at {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--glint-bg-3);
+  color: var(--glint-accent);
+  font-weight: 700;
+}
+.glint-carousel-code {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glint-carousel-hint {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 4px 0;
+  font-size: 10px;
+  color: var(--glint-muted);
+}
+
+/* ----------------------------------------------------------- mod actions */
+
+.glint-mod-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+  padding: 4px 20px;
+  font-size: 12px;
+  color: var(--glint-muted);
+}
+.glint-mod-line svg {
+  flex: none;
+  color: #f0a43a;
+}
+.glint-mod-line strong {
+  color: var(--glint-text);
+  font-weight: 600;
+}
+.glint-mod-count {
+  font-weight: 600;
+}
+
+/* -------------------------------------------------- chat history (user card) */
+
+.glint-history {
+  margin: 0 1rem 1rem;
+  border-top: 1px solid var(--glint-border);
+  padding-top: 0.8rem;
+  color: var(--glint-text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.glint-hist-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.glint-hist-head h5 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.glint-hist-count {
+  color: var(--glint-muted);
+  font-size: 12px;
+}
+.glint-hist-list {
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 6px;
+  background: var(--glint-bg-2);
+  padding: 4px 0;
+}
+.glint-hist-day {
+  position: sticky;
+  top: -4px;
+  padding: 4px 10px 2px;
+  background: var(--glint-bg-2);
+  color: var(--glint-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.glint-hist-row {
+  display: flex;
+  gap: 8px;
+  padding: 2px 10px;
+  overflow-wrap: anywhere;
+}
+.glint-hist-row:hover {
+  background: var(--glint-hover);
+}
+.glint-hist-time {
+  flex: none;
+  min-width: 3.6em;
+  color: var(--glint-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.7;
+}
+.glint-hist-text .glint-emote-img {
+  vertical-align: middle;
+  max-height: 28px;
+}
+.glint-hist-row--action .glint-hist-text {
+  font-style: italic;
+}
+.glint-hist-row--deleted .glint-hist-text {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.glint-hist-row--deleted .glint-hist-text::after {
+  content: 'deleted';
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--glint-hover);
+  color: var(--glint-muted);
+  font-size: 10px;
+  text-decoration: none;
+  display: inline-block;
+}
+.glint-hist-row--mod .glint-hist-text {
+  color: var(--glint-muted);
+}
+.glint-hist-row--mod svg {
+  color: #f0a43a;
+  vertical-align: -2px;
+}
+.glint-hist-empty,
+.glint-hist-more {
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--glint-muted);
+  font-size: 12px;
+}
+.glint-hist-more {
+  text-align: center;
+  font-size: 11px;
+}
+
+/* ------------------------------------------- ":" emote suggestions (typing) */
+
+.glint-suggest {
+  position: fixed;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  box-sizing: border-box;
+  animation: glint-pop 0.12s ease-out;
+}
+.glint-suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--glint-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.glint-suggest-item:hover {
+  background: var(--glint-hover);
+}
+.glint-suggest-item--on {
+  background: var(--glint-bg-3);
+  box-shadow: inset 2px 0 0 var(--glint-accent);
+}
+.glint-suggest-img {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+}
+.glint-suggest-img .glint-emote-img {
+  max-width: 40px;
+  max-height: 28px;
+}
+.glint-suggest-code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.glint-suggest-src {
+  flex: none;
+  color: var(--glint-muted);
+  font-size: 11px;
+}
+.glint-suggest-hint {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 6px 2px;
+  font-size: 10px;
+  color: var(--glint-muted);
+}
+/* Twitch's own ":" list only has Twitch emotes; hide it while ours is open. */
+html.glint-suggesting .chat-input-tray__open:has(.autocomplete-match-list) {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------ mod menu */
+
+/* Twitch's mod icons on chat messages, replaced by one button (ui/mod-menu.ts).
+   Hidden icons still work when Glint's menu presses them. */
+html.glint-modmenu-on .chat-line__message button.mod-icon,
+html.glint-modmenu-on :is(div:has(> [data-test-selector='user-notice-line'])) button.mod-icon,
+.glint-modicons-hidden {
+  display: none !important;
+}
+.glint-modbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  padding: 0;
+  vertical-align: middle;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--glint-muted);
+  cursor: pointer;
+}
+.glint-modbtn:hover,
+.glint-modbtn[aria-expanded='true'] {
+  background: var(--glint-hover);
+  color: var(--glint-text);
+}
+.glint-modmenu {
+  position: fixed;
+  z-index: 5001;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 230px;
+  padding: 6px;
+}
+.glint-modmenu-head {
+  padding: 2px 8px 6px;
+  color: var(--glint-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.glint-modmenu-item {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.glint-modmenu-item:hover,
+.glint-modmenu-chip:hover {
+  background: var(--glint-hover);
+}
+.glint-modmenu-item--danger {
+  color: #ff6b6b;
+}
+.glint-modmenu-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+}
+.glint-modmenu-label {
+  margin-right: 4px;
+}
+.glint-modmenu-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--glint-border);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------- blocked words */
+
+.glint-blocked--hide {
+  display: none !important;
+}
+.glint-blocked--faded {
+  opacity: 0.3;
+}
+.glint-blocked--collapse .glint-blocked-part {
+  display: none !important;
+}
+.glint-blocked--blur .glint-blocked-part {
+  filter: blur(5px);
+  transition: filter 0.15s;
+}
+.glint-blocked--blur:hover .glint-blocked-part {
+  filter: none;
+}
+.glint-blocked-note {
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--glint-hover);
+  color: var(--glint-muted);
+  font: inherit;
+  font-size: 12px;
+  font-style: italic;
+  cursor: pointer;
+}
+.glint-blocked-note:hover {
+  color: var(--glint-text);
+}
+.glint-modmenu-status {
+  display: block;
+  font-weight: 400;
+}
+
+/* A short message above the chat box (emote-menu.ts). */
+.glint-note {
+  position: fixed;
+  z-index: 5002;
+  padding: 8px 10px;
+}
+
