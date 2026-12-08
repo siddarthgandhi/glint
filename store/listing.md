@@ -44,7 +44,7 @@ Not affiliated with Twitch, 7TV, BetterTTV or FrankerFaceZ.
 - **Category:** Social & Communication
 - **Language:** English
 - **Small promo tile (440×280):** `store/promo-tile-440x280.png`
-- **Screenshots (1280×800 or 640×400):** 1 to 5. No other people's usernames or messages.
+- **Screenshots (1280×800 or 640×400):** 1 to 5. No other people's usernames or messages. Current: `store/screenshot-settings-1280x800.png`.
 - **Homepage URL:** https://github.com/siddarthgandhi/glint
 - **Support URL:** https://github.com/siddarthgandhi/glint/issues
 
