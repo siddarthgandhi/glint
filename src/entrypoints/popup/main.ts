@@ -1,6 +1,7 @@
 import { ME_KEYWORD, DEFAULT_SETTINGS, DEFAULT_STATE, meLabel, type Settings } from '@/shared/settings';
 import { loadSettings, loadState, settingsItem } from '@/shared/storage';
 import { RETENTION_DAYS, type HistoryRequest } from '@/shared/history';
+import { presenceNeedsConsent, requestPresenceConsent, revokePresenceConsent } from '@/shared/data-consent';
 import { SOUND_NAMES, playSound, soundId, soundLength, type SoundId } from '@/shared/sounds';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -57,6 +58,29 @@ const toggle = (path: string) =>
     className: 'switch',
     checked: !!get(path),
     onchange: (e: Event) => set(path, (e.target as HTMLInputElement).checked),
+  });
+
+/**
+ * "Share my presence". In Firefox it's also the browser's data permission:
+ * turning it on shows Firefox's prompt (it stays off if you decline), and
+ * turning it off gives the permission back. See shared/data-consent.ts.
+ */
+const presenceToggle = () =>
+  el('input', {
+    type: 'checkbox',
+    className: 'switch',
+    checked: settings.cosmetics.sharePresence,
+    onchange: (e: Event) => {
+      const on = (e.target as HTMLInputElement).checked;
+      if (!presenceNeedsConsent) return set('cosmetics.sharePresence', on);
+      if (!on) {
+        set('cosmetics.sharePresence', false);
+        void revokePresenceConsent();
+        return;
+      }
+      // Called straight from the change event: Firefox only prompts for a user action.
+      void requestPresenceConsent().then((granted) => set('cosmetics.sharePresence', granted));
+    },
   });
 
 const select = (path: string, options: [string, string][]) =>
@@ -235,8 +259,10 @@ function render() {
       row('Personal emotes', toggle('cosmetics.personalEmotes'), "Emotes 7TV users bring to every chat"),
       row(
         'Share my presence',
-        toggle('cosmetics.sharePresence'),
-        'Needed to use your own personal emotes and show your paint to other 7TV users',
+        presenceToggle(),
+        presenceNeedsConsent
+          ? 'Sends your Twitch user ID to 7TV, which is needed to use your own personal emotes and show your paint to other 7TV users. Firefox asks first'
+          : 'Sends your Twitch user ID to 7TV, which is needed to use your own personal emotes and show your paint to other 7TV users',
       ),
     ),
     section(

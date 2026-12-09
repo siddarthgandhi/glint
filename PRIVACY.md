@@ -18,9 +18,9 @@ Glint only runs on twitch.tv. To show emotes and their features, it talks to the
 | [7TV](https://7tv.app) (7tv.io) | The Twitch ID of the channel you're watching | To load that channel's 7TV emotes and live emote updates |
 | [BetterTTV](https://betterttv.com) | The Twitch ID of the channel you're watching | To load that channel's BetterTTV emotes |
 | [FrankerFaceZ](https://www.frankerfacez.com) | The Twitch ID of the channel you're watching | To load that channel's FrankerFaceZ emotes |
-| 7TV, when **Share my presence** is on (the default) and you're logged in to Twitch | Your public Twitch user ID, and the channel you're in | So 7TV shows your own 7TV paint and personal emotes to you and to other 7TV users, like 7TV's own extension does |
+| 7TV, when **Share my presence** is on and you're logged in to Twitch (on by default in Chrome, Edge and Safari; in Firefox it's off until you allow it in Firefox's prompt) | Your public Twitch user ID, and the channel you're in | So 7TV shows your own 7TV paint and personal emotes to you and to other 7TV users, like 7TV's own extension does |
 
-Like any website request, these services also see your IP address. Their own privacy policies apply to what they do with it. Turn off **Share my presence** in Glint's settings to stop the last row.
+Like any website request, these services also see your IP address. Their own privacy policies apply to what they do with it. Turn off **Share my presence** in Glint's settings to stop the last row. In Firefox you can also revoke it in `about:addons` → Glint → Permissions and data.
 
 Glint reads Twitch's chat and player inside the twitch.tv page to add its features, using your existing Twitch session. It does not send your Twitch messages, login or anything else from Twitch anywhere.
 

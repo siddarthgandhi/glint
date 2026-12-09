@@ -1,6 +1,6 @@
 # Store listing
 
-Text and answers for the Chrome Web Store dashboard (also usable for Microsoft Edge Add-ons). The short summary is the manifest description in `wxt.config.ts` (at most 132 characters; `tests/manifest.test.ts` checks it).
+Text and answers for the Chrome Web Store dashboard (also usable for Microsoft Edge Add-ons), then the Firefox (addons.mozilla.org) listing. The short summary is the manifest description in `wxt.config.ts` (at most 132 characters; `tests/manifest.test.ts` checks it).
 
 Upload: `npm run zip:chrome`, then `.output/glint-<version>-chrome.zip`.
 
@@ -76,3 +76,29 @@ Improves Twitch's chat, emotes and video player on twitch.tv: third-party emotes
 - **Website content**: chat messages from open Twitch chats are saved in the browser for the user-card history. They never leave the device.
 
 **Privacy policy URL:** https://github.com/siddarthgandhi/glint/blob/main/PRIVACY.md
+
+## Firefox (addons.mozilla.org)
+
+Upload: `npm version patch --no-git-tag-version`, then `npm run zip:firefox`. Upload `.output/glint-<version>-firefox.zip`, with `glint-<version>-sources.zip` as the source code. AMO never takes a version number twice, including one used for an unlisted build.
+
+- **Data collection** is declared in the manifest (`wxt.config.ts`): `browsingActivity` required (the channel's ID goes to 7TV/BTTV/FFZ for its emotes), `personallyIdentifyingInfo` optional (your Twitch user ID goes to 7TV only after you allow "Share my presence").
+- **Summary:** the manifest description.
+- **Description:** the Chrome description above.
+- **Categories:** Social & Communication. **Compatibility:** Firefox desktop only (Twitch's mobile site is different).
+- **Support email:** the contact alias. **Support website:** https://github.com/siddarthgandhi/glint/issues
+- **License:** MIT. **Privacy policy:** paste PRIVACY.md.
+- **Screenshot:** `store/screenshot-settings-1280x800.png`
+
+**Notes to reviewer**
+
+```
+Glint adds third-party emotes (7TV, BetterTTV, FrankerFaceZ), chat tools and player controls to twitch.tv. It runs only on twitch.tv.
+
+Build: Node 22+, then `npm ci && npm run zip:firefox`. The upload is .output/glint-<version>-firefox.zip (WXT + Vite bundle; the source zip has everything).
+
+main-world.js is injected into twitch.tv's page because Twitch's chat and player are React components: Glint reads their props and calls Twitch's own chat editor and player. No remote code: emote lists are JSON and emotes are images.
+
+Network: 7tv.io, api.betterttv.net, api.frankerfacez.com (emote lists for the channel being watched; required data: browsingActivity). With the optional "Share my presence" (personallyIdentifyingInfo, off until granted), the user's public Twitch ID is posted to 7tv.io so 7TV shows their cosmetics. Settings and chat history stay in browser.storage and the extension's IndexedDB.
+
+Source: https://github.com/siddarthgandhi/glint
+```

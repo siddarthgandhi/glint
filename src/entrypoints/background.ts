@@ -1,7 +1,8 @@
 // Background script. It owns the saved chat history's IndexedDB database (in
 // the extension's own storage, out of Twitch's reach) and answers the content
 // script and the popup. It also opens the settings page when Twitch's tab asks
-// (content scripts can't do that themselves).
+// (content scripts can't do that themselves). In Firefox it keeps "Share my
+// presence" in step with the browser's data permission (shared/data-consent.ts).
 
 import {
   applyHistoryOps,
@@ -14,7 +15,8 @@ import {
   sanitizeQuery,
   type HistoryRequest,
 } from '@/shared/history';
-import { loadSettings } from '@/shared/storage';
+import { presenceNeedsConsent, syncPresenceWithConsent } from '@/shared/data-consent';
+import { loadSettings, settingsItem } from '@/shared/storage';
 
 const PRUNE_EVERY_MS = 6 * 3_600_000;
 let lastPrune = 0;
@@ -71,4 +73,7 @@ export default defineBackground(() => {
     }
   });
   void maybePrune().catch(() => {});
+
+  // Firefox: "Share my presence" follows the data permission in about:addons.
+  if (presenceNeedsConsent) syncPresenceWithConsent(loadSettings, (s) => settingsItem.setValue(s));
 });

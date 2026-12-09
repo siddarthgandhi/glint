@@ -147,7 +147,8 @@ export const DEFAULT_SETTINGS: Settings = {
   emotes: { seventv: true, bttv: true, ffz: true, seventvLive: true, seventvUnlisted: false, inChatBox: true },
   tabComplete: { enabled: true, emotesFirst: true, includeUsers: true, carousel: true, colonSuggestions: true },
   emoteMenu: { replaceTwitch: true },
-  cosmetics: { paints: true, personalEmotes: true, sharePresence: true },
+  // Firefox asks before your Twitch ID goes to 7TV, so there it starts off (shared/data-consent.ts).
+  cosmetics: { paints: true, personalEmotes: true, sharePresence: !import.meta.env.FIREFOX },
   deleted: { mode: 'faded' },
   chat: { sendGuard: true, modActions: true, modMenu: true },
   autoClaim: { points: true, drops: true },
