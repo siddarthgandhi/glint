@@ -2,7 +2,8 @@
 
 A Twitch extension that brings together the parts I like from BetterTTV, FrankerFaceZ and 7TV.
 One TypeScript codebase (built with [WXT](https://wxt.dev)) for Chrome, Firefox and Safari.
-It isn't in any extension store yet: build it yourself (below).
+
+**Get it:** [Chrome Web Store](https://chromewebstore.google.com/detail/glint/hmpdpcfgelfmgbebbfkbbmoigdfmogmi) (Chrome, Edge, Brave, Arc and other Chromium browsers) · [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/glint/) (Firefox, Zen and other Firefox-based browsers). Safari: build it yourself (below).
 
 ## Features
 
@@ -49,6 +50,8 @@ Clips play as they are: they're a plain video file from Twitch's servers, and th
 Click Glint's toolbar button, or the **sparkle** button left of Twitch's chat settings gear under the chat box (where FFZ puts its own; in Mod View, which has no gear there, left of the Chat button), or open the browser's add-ons page and choose Glint → Preferences/Options (a full-page version). In Firefox-based browsers (Zen included) the toolbar button may be tucked into the Extensions (puzzle piece) menu; pin it from there. Changes apply to open Twitch tabs right away.
 
 ## Install
+
+The store versions above update themselves. To build Glint yourself instead (for Safari, or to try changes):
 
 ```bash
 npm install
