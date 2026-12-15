@@ -66,6 +66,9 @@ interface Open {
 }
 
 let current: Open | null = null;
+
+/** True while the ":" suggestion list is showing (it owns Up/Down then). */
+export const isSuggestOpen = () => current !== null;
 /** The ":word" Esc was pressed on; stays closed until the word changes. */
 let dismissed: string | null = null;
 let list: HTMLElement | null = null;

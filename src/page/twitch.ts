@@ -10,9 +10,13 @@ export const SEL = {
   noticeLine: '[data-test-selector="user-notice-line"]',
   messageBody: '[data-a-target="chat-line-message-body"]',
   textFragment: 'span.text-fragment',
+  /** One of Twitch's own emotes in a chat message (a sibling of the text fragments). */
+  twitchEmote: '[data-a-target="emote-name"]',
   usernameContainer: '.chat-line__username-container',
   displayName: '.chat-author__display-name',
   chatInput: '[data-a-target="chat-input"]',
+  /** Twitch's own suggestion list above the chat box (@names, :emotes); only there while open. */
+  chatAutocomplete: '.autocomplete-match-list',
   viewerCardLayer: '.viewer-card-layer',
   viewerCard: '[data-a-target="viewer-card"]',
   /** Twitch's per-message mod icons (ban, timeout, warn, delete). */

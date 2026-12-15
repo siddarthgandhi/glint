@@ -31,6 +31,8 @@ let channelId: string | null = null;
 let byCode = new Map<string, Emote>();
 let twitch: Emote[] = [];
 let twitchByCode = new Map<string, Emote>();
+/** FFZ supporters' extra emotes (effects like ffzHyper), by login. */
+let ffzByUser = new Map<string, Emote[]>();
 let version = 0;
 const listeners = new Set<() => void>();
 
@@ -43,6 +45,15 @@ export const onEmotesChanged = (fn: () => void) => {
   listeners.add(fn);
   return () => listeners.delete(fn);
 };
+
+/**
+ * The extra FFZ emotes only this chatter can use (FFZ supporters' emote
+ * effects), drawn in their messages like 7TV personal emotes.
+ */
+export function ffzEmotesFor(login: string | undefined): Emote[] {
+  if (!login || !getSettings().emotes.ffz) return [];
+  return ffzByUser.get(login.toLowerCase()) ?? [];
+}
 
 /** Leaves out 7TV's unlisted emotes unless `show`. Pure. */
 export function withoutUnlisted(lists: Lists, show: boolean): Lists {
@@ -151,7 +162,8 @@ export function rebuild() {
 
 export async function loadGlobals() {
   const [a, b, c] = await Promise.all([fetch7tvGlobal(), fetchBttvGlobal(), fetchFfzGlobal()]);
-  globals = { '7tv': a, bttv: b, ffz: c };
+  globals = { '7tv': a, bttv: b, ffz: c.emotes };
+  ffzByUser = c.byUser;
   rebuild();
 }
 

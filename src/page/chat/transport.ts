@@ -84,6 +84,27 @@ export function setSendFilter(fn: SendFilter | null) {
   sendFilter = fn;
 }
 
+const sendListeners = new Set<(m: OutgoingChat) => void>();
+
+/** Calls `fn` for every chat message that goes out (not ones the send filter drops). */
+export function onChatSend(fn: (m: OutgoingChat) => void) {
+  sendListeners.add(fn);
+  return () => sendListeners.delete(fn);
+}
+
+function notifySent(m: OutgoingChat) {
+  sendListeners.forEach((fn) => {
+    try {
+      fn(m);
+    } catch (err) {
+      console.error('[glint] send listener failed', err);
+    }
+  });
+}
+
+/** Whether outgoing chat needs looking at (a filter or a listener). */
+const watchingSends = () => !!sendFilter || sendListeners.size > 0;
+
 const isIrc = (ws: WebSocket) => typeof ws.url === 'string' && ws.url.includes(IRC_HOST);
 const isPubsub = (ws: WebSocket) => typeof ws.url === 'string' && PUBSUB_HOSTS.some((h) => ws.url.includes(h));
 
@@ -143,16 +164,19 @@ export function installTransportHooks() {
     if (isPubsub(this)) tap(this);
     if (isIrc(this)) {
       tap(this);
-      if (typeof data === 'string' && sendFilter) {
+      if (typeof data === 'string' && watchingSends()) {
         const kept = data.split('\r\n').filter((line) => {
           const m = line && parseIrcLine(line);
           if (!m || m.command !== 'PRIVMSG') return true;
-          return !sendFilter!({
+          const msg: OutgoingChat = {
             text: m.trailing,
             channel: (m.params[0] ?? '').replace(/^#/, ''),
             nonce: m.tags['client-nonce'],
             via: 'irc',
-          });
+          };
+          if (sendFilter?.(msg)) return false;
+          notifySent(msg);
+          return true;
         });
         if (!kept.some(Boolean)) return;
         data = kept.join('\r\n');
@@ -163,7 +187,7 @@ export function installTransportHooks() {
 
   const fetch = window.fetch;
   window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
-    const msg = sendFilter ? gqlChatMessage(input, init) : null;
+    const msg = watchingSends() ? gqlChatMessage(input, init) : null;
     if (!msg) return fetch.call(this, input, init);
     return sendGql(msg, () => fetch.call(window, input, init));
   };
@@ -178,6 +202,7 @@ async function sendGql(msg: OutgoingChat, doFetch: () => Promise<Response>): Pro
     const first = await gqlResponses.get(msg.text);
     if (first) return first.clone();
   }
+  notifySent(msg);
   const res = doFetch();
   gqlResponses.set(
     msg.text,

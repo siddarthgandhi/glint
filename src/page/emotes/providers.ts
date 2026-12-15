@@ -3,6 +3,8 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { ffzEffects, FFZ_HIDDEN, type Effect } from './effects';
+
 export type Provider = 'twitch' | '7tv' | 'bttv' | 'ffz';
 /** The providers Glint fetches itself (Twitch emotes come from Twitch's page). */
 export type ThirdParty = Exclude<Provider, 'twitch'>;
@@ -17,6 +19,17 @@ export interface Emote {
   animated: boolean;
   /** Drawn on top of the previous emote (7TV zero-width / FFZ & BTTV overlays). */
   zeroWidth: boolean;
+  /**
+   * FFZ effect modifiers (ffzW, ffzX, ...): change the previous emote, and
+   * unless `hidden` are also drawn on it as an overlay (emotes/effects.ts).
+   */
+  modifier?: { effects: Effect[]; hidden: boolean };
+  /**
+   * BTTV's prefix emotes (w!, h!, ...): BTTV lists them as global emotes so
+   * they have an icon in emote menus, but in chat they're effects on the next
+   * emote and never drawn (emotes/effects.ts).
+   */
+  prefix?: boolean;
   /** 1x, 2x, 4x image URLs */
   urls: [string, string, string];
   width?: number;
@@ -108,6 +121,7 @@ export function convertBttv(e: any, scope: Scope): Emote {
     scope,
     animated: !!e.animated,
     zeroWidth: BTTV_OVERLAYS.has(e.code),
+    ...(e.modifier ? { prefix: true } : {}),
     urls: [`${cdn}/1x.webp`, `${cdn}/2x.webp`, `${cdn}/3x.webp`],
     width: e.width,
     height: e.height,
@@ -134,14 +148,19 @@ export function convertFfz(e: any, scope: Scope): Emote {
   const pick = (k: string) => src[k] ?? src['2'] ?? src['1'];
   const animated = !!e.animated;
   const url = (k: string) => (animated ? `${pick(k)}.webp` : pick(k));
+  // FFZ "modifier" emotes act on the previous emote: plain ones are drawn on
+  // top of it, ones with flags give it effects (and are usually not drawn).
+  const flags = e.modifier ? Number(e.modifier_flags) || 0 : 0;
+  const hidden = (flags & FFZ_HIDDEN) !== 0;
+  const effects = ffzEffects(flags);
   return {
     id: String(e.id),
     code: e.name,
     provider: 'ffz',
     scope,
     animated,
-    // FFZ "modifier" emotes overlay the previous emote.
-    zeroWidth: !!e.modifier && !(e.modifier_flags > 0),
+    zeroWidth: !!e.modifier && !hidden,
+    ...(flags ? { modifier: { effects, hidden } } : {}),
     urls: [url('1'), url('2'), url('4')],
     width: e.width,
     height: e.height,
@@ -156,9 +175,32 @@ function ffzSetsToEmotes(sets: any, ids: (string | number)[], scope: Scope): Emo
   return out;
 }
 
-export async function fetchFfzGlobal(): Promise<Emote[]> {
-  const d = await getJson('https://api.frankerfacez.com/v1/set/global');
-  return d ? ffzSetsToEmotes(d.sets, d.default_sets ?? [], 'global') : [];
+export interface FfzGlobal {
+  /** Everyone's FFZ global emotes. */
+  emotes: Emote[];
+  /** Extra sets only some users get (FFZ supporters' emote effects), by login. */
+  byUser: Map<string, Emote[]>;
+}
+
+/** Splits FFZ's /set/global response into everyone's emotes and per-user ones. Pure. */
+export function parseFfzGlobal(d: any): FfzGlobal {
+  const emotes = ffzSetsToEmotes(d?.sets, d?.default_sets ?? [], 'global');
+  const byUser = new Map<string, Emote[]>();
+  for (const [setId, logins] of Object.entries<unknown>(d?.users ?? {})) {
+    if (!Array.isArray(logins)) continue;
+    const set = ffzSetsToEmotes(d.sets, [setId], 'personal');
+    if (!set.length) continue;
+    for (const login of logins) {
+      if (typeof login !== 'string') continue;
+      const key = login.toLowerCase();
+      byUser.set(key, [...(byUser.get(key) ?? []), ...set]);
+    }
+  }
+  return { emotes, byUser };
+}
+
+export async function fetchFfzGlobal(): Promise<FfzGlobal> {
+  return parseFfzGlobal(await getJson('https://api.frankerfacez.com/v1/set/global'));
 }
 
 export async function fetchFfzChannel(channelId: string): Promise<Emote[]> {

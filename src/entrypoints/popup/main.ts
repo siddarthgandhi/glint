@@ -246,6 +246,7 @@ function render() {
       row('FrankerFaceZ', toggle('emotes.ffz')),
       row('Live 7TV updates', toggle('emotes.seventvLive'), 'New channel emotes appear without reloading'),
       row('Emotes in the chat box', toggle('emotes.inChatBox'), 'Show 7TV, BTTV and FFZ emotes as pictures while you type, like Twitch emotes'),
+      row('Emote effects', toggle('emotes.effects'), 'BTTV and FFZ effects: w! KEKW is wide, h! flips it, KEKW ffzX flips it too'),
       row('Unlisted 7TV emotes', toggle('emotes.seventvUnlisted'), "Ones 7TV hasn't approved for public listing. Some are explicit"),
       row(
         'Glint emote menu',
@@ -272,6 +273,7 @@ function render() {
       row('Complete usernames', toggle('tabComplete.includeUsers'), '@name always completes usernames'),
       row('Completion carousel', toggle('tabComplete.carousel'), 'Shows the next and previous matches while you Tab'),
       row('Emote suggestions after :', toggle('tabComplete.colonSuggestions'), 'Type :name to see matching emotes from every source'),
+      row('Message history', toggle('chat.messageHistory'), 'Up and Down in the chat box bring back messages you sent'),
       row(
         'Deleted messages',
         select('deleted.mode', [

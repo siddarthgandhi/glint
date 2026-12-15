@@ -23,6 +23,8 @@ export interface Settings {
      * often explicit). Off by default, as in BTTV: they show as plain text.
      */
     seventvUnlisted: boolean;
+    /** BTTV and FFZ emote effects: "w! KEKW", "KEKW ffzX" (emotes/effects.ts). */
+    effects: boolean;
   };
   tabComplete: {
     enabled: boolean;
@@ -55,6 +57,8 @@ export interface Settings {
     mode: DeletedMode;
   };
   chat: {
+    /** Up/Down in the chat box cycle through the messages you sent (chat/message-history.ts). */
+    messageHistory: boolean;
     /**
      * Drop a chat message that is sent again (same text) within a moment of
      * the first. Works around Twitch occasionally sending a message twice.
@@ -144,13 +148,13 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  emotes: { seventv: true, bttv: true, ffz: true, seventvLive: true, seventvUnlisted: false, inChatBox: true },
+  emotes: { seventv: true, bttv: true, ffz: true, seventvLive: true, seventvUnlisted: false, inChatBox: true, effects: true },
   tabComplete: { enabled: true, emotesFirst: true, includeUsers: true, carousel: true, colonSuggestions: true },
   emoteMenu: { replaceTwitch: true },
   // Firefox asks before your Twitch ID goes to 7TV, so there it starts off (shared/data-consent.ts).
   cosmetics: { paints: true, personalEmotes: true, sharePresence: !import.meta.env.FIREFOX },
   deleted: { mode: 'faded' },
-  chat: { sendGuard: true, modActions: true, modMenu: true },
+  chat: { messageHistory: true, sendGuard: true, modActions: true, modMenu: true },
   autoClaim: { points: true, drops: true },
   history: { enabled: true, days: 30 },
   firstTime: { enabled: true, color: '#2ecc71' },

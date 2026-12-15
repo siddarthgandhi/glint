@@ -3,7 +3,8 @@
 
 import { getSettings, getState, isStateLoaded, onSettings, updateState } from '../config';
 import { h } from '../dom';
-import { emoteVersion, onEmotesChanged, setChannel } from '../emotes/store';
+import { emoteVersion, ffzEmotesFor, onEmotesChanged, setChannel } from '../emotes/store';
+import { setEffects, type Effect } from '../emotes/effects';
 import {
   cosmeticsVersion,
   onCosmeticsChanged,
@@ -26,7 +27,7 @@ import { clearChatters, matchesKeyword, noteChatter } from './highlights';
 import { applyBlocked, blockedMode } from './blocked';
 import { playAlert } from '../sound';
 import type { Emote } from '../emotes/providers';
-import { renderParts, renderText } from './render';
+import { renderFragment, renderParts } from './render';
 import { onIrcMessage } from './transport';
 import { applyModMenu } from '../ui/mod-menu';
 import { lastStrike, strikeLabel } from './mod-actions';
@@ -153,7 +154,7 @@ function processLine(line: Element) {
 
   const userId = props.message.user?.userID;
   applyPaint(line, userId);
-  processFragments(line, userId);
+  processFragments(line, userId, props.message.user?.userLogin);
   processDeleted(line, props);
   applyBlocked(line, blocked);
   applyModMenu(line);
@@ -194,18 +195,53 @@ function firstSeen(line: Element, props: ChatLineProps): LineInfo {
   return { first: !!msg.isFirstMsg, own, text };
 }
 
-function processFragments(line: Element, userId: string | undefined) {
+/** The sender's own emotes: 7TV personal emotes, then FFZ supporter effects. */
+function senderEmotes(userId: string | undefined, login: string | undefined): Map<string, Emote> {
+  const out = personalEmotesFor(userId);
+  for (const e of ffzEmotesFor(login)) if (!out.has(e.code)) out.set(e.code, e);
+  return out;
+}
+
+const isTwitchEmote = (el: Element | null) => !!el?.matches(SEL.twitchEmote);
+const splitFx = (s: string | undefined) => (s ? (s.split(' ') as Effect[]) : []);
+
+function processFragments(line: Element, userId: string | undefined, login: string | undefined) {
   const v = `${emoteVersion()}.${cosmeticsVersion()}`;
   let personal: Map<string, Emote> | undefined;
+  let changed = false;
   line.querySelectorAll<HTMLElement>(SEL.textFragment).forEach((frag) => {
     if (frag.dataset.glintV === v) return;
     if (frag.dataset.glintText === undefined) frag.dataset.glintText = frag.textContent ?? '';
     frag.dataset.glintV = v;
+    changed = true;
     const original = frag.dataset.glintText;
-    personal ??= personalEmotesFor(userId);
-    const nodes = renderText(original, personal);
+    personal ??= senderEmotes(userId, login);
+    const { nodes, lead, trail } = renderFragment(original, personal, {
+      prevIsEmote: isTwitchEmote(frag.previousElementSibling),
+      nextIsEmote: isTwitchEmote(frag.nextElementSibling),
+    });
     if (nodes) frag.replaceChildren(...nodes);
     else if (frag.textContent !== original) frag.textContent = original;
+    frag.dataset.glintLead = lead.join(' ');
+    frag.dataset.glintTrail = trail.join(' ');
+  });
+  if (changed) applyTwitchEmoteEffects(line);
+}
+
+/**
+ * Twitch draws its own emotes between text fragments; effects typed around
+ * one ("w! LUL", "LUL ffzX") are put on its picture.
+ */
+function applyTwitchEmoteEffects(line: Element) {
+  line.querySelectorAll(SEL.twitchEmote).forEach((emote) => {
+    const prev = emote.previousElementSibling as HTMLElement | null;
+    const next = emote.nextElementSibling as HTMLElement | null;
+    const fx = [
+      ...(prev?.matches(SEL.textFragment) ? splitFx(prev.dataset.glintTrail) : []),
+      ...(next?.matches(SEL.textFragment) ? splitFx(next.dataset.glintLead) : []),
+    ];
+    const img = emote.querySelector('img');
+    if (img?.parentElement) setEffects(img.parentElement, fx);
   });
 }
 
@@ -234,7 +270,7 @@ function processDeleted(line: Element, props: ChatLineProps) {
     const parts = msg.messageParts?.length
       ? msg.messageParts
       : [{ type: 0, content: msg.messageBody ?? '' }];
-    ours.append(renderParts(parts, personalEmotesFor(msg.user?.userID)));
+    ours.append(renderParts(parts, senderEmotes(msg.user?.userID, msg.user?.userLogin)));
     row.append(ours);
   }
   ours.className = `glint-deleted-body glint-deleted--${mode}`;

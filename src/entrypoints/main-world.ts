@@ -6,6 +6,7 @@ import { getSettings, initConfig, onSettings, settingsReady } from '@/page/confi
 import { loadGlobals, rebuild, watchTwitchEmotes } from '@/page/emotes/store';
 import { startCosmetics } from '@/page/emotes/cosmetics';
 import { startChat } from '@/page/chat/chat';
+import { startMessageHistory } from '@/page/chat/message-history';
 import { startTabComplete } from '@/page/chat/tab-complete';
 import { startInputEmotes } from '@/page/chat/input-emotes';
 import { installTransportHooks } from '@/page/chat/transport';
@@ -69,6 +70,7 @@ export default defineUnlistedScript(async () => {
   // Before Tab completion: it gets Tab first while its list is open.
   start('emote suggestions', startEmoteSuggest);
   start('tab completion', startTabComplete);
+  start('message history', startMessageHistory);
   start('emotes in the chat box', startInputEmotes);
   start('emote menu', startEmoteMenu);
   start('settings button', startSettingsButton);

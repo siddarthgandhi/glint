@@ -68,6 +68,162 @@ html.tw-root--theme-light {
   pointer-events: none;
 }
 
+/* ---------------------------------------------------------- emote effects */
+/* BTTV prefixes and FFZ modifiers (emotes/effects.ts). The class goes on a
+   Glint emote or on the box around a Twitch emote's picture. Flips and turns
+   use the separate scale/rotate properties and the colour effects stack
+   through variables, so they combine; the animations use transform, so only
+   one of them shows at a time. */
+
+.glint-fx {
+  scale: var(--glint-fx-sx, 1) var(--glint-fx-sy, 1);
+  rotate: var(--glint-fx-turn, 0deg);
+}
+.glint-fx img {
+  filter: var(--glint-fx-cursed,) var(--glint-fx-red,);
+}
+.glint-fx--flipX {
+  --glint-fx-sx: -1;
+}
+.glint-fx--flipY {
+  --glint-fx-sy: -1;
+}
+.glint-fx--rotateLeft {
+  --glint-fx-turn: -90deg;
+}
+.glint-fx--rotateRight {
+  --glint-fx-turn: 90deg;
+}
+/* Twice as wide, same height. --glint-ar is the picture's own ratio. */
+.glint-fx--wide img {
+  aspect-ratio: calc(var(--glint-ar, 1) * 2);
+  width: auto !important;
+  max-width: none !important;
+  object-fit: fill;
+}
+/* Twitch's own emotes: the picture has no set height and the two boxes
+   around it are fixed at 2.8rem wide, so let a widened one grow. */
+.glint-fx--wide img:not(.glint-emote-img) {
+  height: 100%;
+  max-height: none;
+}
+.glint-fx.glint-fx--wide,
+[data-a-target='emote-name']:has(.glint-fx--wide) {
+  width: auto !important;
+}
+.glint-fx--cursed {
+  --glint-fx-cursed: grayscale(1) brightness(0.7) contrast(2.5);
+}
+.glint-fx--red {
+  --glint-fx-red: sepia(1) saturate(6) hue-rotate(-40deg);
+}
+.glint-fx--rainbow {
+  animation: glint-fx-rainbow 2s linear infinite;
+}
+.glint-fx--shake {
+  animation: glint-fx-shake 0.25s steps(1) infinite;
+}
+.glint-fx--spin {
+  animation: glint-fx-spin 1.5s linear infinite;
+}
+.glint-fx--jam {
+  animation: glint-fx-jam 0.6s ease-in-out infinite;
+}
+.glint-fx--bounce {
+  animation: glint-fx-bounce 0.5s ease-in-out infinite alternate;
+}
+.glint-fx--slide {
+  animation: glint-fx-slide 1.2s ease-in-out infinite alternate;
+}
+.glint-fx--arrive {
+  animation: glint-fx-arrive 2.5s ease-out infinite;
+}
+.glint-fx--leave {
+  animation: glint-fx-leave 2.5s ease-in infinite;
+}
+@keyframes glint-fx-rainbow {
+  from {
+    filter: saturate(1.6) hue-rotate(0deg);
+  }
+  to {
+    filter: saturate(1.6) hue-rotate(360deg);
+  }
+}
+@keyframes glint-fx-shake {
+  0% {
+    transform: translate(1px, 1px);
+  }
+  25% {
+    transform: translate(-1px, -2px);
+  }
+  50% {
+    transform: translate(-2px, 1px);
+  }
+  75% {
+    transform: translate(2px, -1px);
+  }
+}
+@keyframes glint-fx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes glint-fx-jam {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-3px) rotate(-8deg);
+  }
+  75% {
+    transform: translateY(-3px) rotate(8deg);
+  }
+}
+@keyframes glint-fx-bounce {
+  from {
+    transform: translateY(2px);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+@keyframes glint-fx-slide {
+  from {
+    transform: translateX(-8px);
+  }
+  to {
+    transform: translateX(8px);
+  }
+}
+@keyframes glint-fx-arrive {
+  0% {
+    transform: translateX(-150%);
+    opacity: 0;
+  }
+  40%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes glint-fx-leave {
+  0%,
+  60% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(150%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glint-fx {
+    animation: none !important;
+  }
+}
+
 /* ------------------------------------------- first-time chat & highlights */
 
 .glint-first,
